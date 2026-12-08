@@ -9,8 +9,10 @@
 
   const dashboardEndpoint = `${baseUrl}/functions/v1/admin-dashboard`;
   const photosEndpoint = `${baseUrl}/functions/v1/admin-data`;
+  const loginEndpoint = `${baseUrl}/functions/v1/admin-login`;
 
   const $ = (id) => document.getElementById(id);
+
   const state = {
     password: "",
     guests: [],
@@ -165,6 +167,8 @@
     $("photo-count").textContent =
       `${state.photos.length} photo(s) reçue(s).`;
 
+    $("download-all-button").disabled = state.photos.length === 0;
+
     if (!state.photos.length) {
       message($("photo-message"), "Aucune photo n'a encore été envoyée.");
       return;
@@ -217,6 +221,7 @@
     } catch (error) {
       message($("photo-message"), error.message, "error");
       $("photo-count").textContent = "Impossible de charger les photos.";
+      $("download-all-button").disabled = true;
     }
   }
 
@@ -239,6 +244,7 @@
       );
 
       await loadPhotos();
+
     } catch (error) {
       message($("dashboard-message"), error.message, "error");
     } finally {
@@ -253,10 +259,8 @@
     message($("login-message"), "Vérification…");
 
     try {
-      // Vérification du mot de passe par la fonction dédiée.
-      await callEndpoint(`${baseUrl}/functions/v1/admin-login`);
+      await callEndpoint(loginEndpoint);
 
-      // Chargement du tableau RSVP existant.
       const data = await callEndpoint(dashboardEndpoint, "refresh");
 
       showDashboard();
@@ -269,7 +273,6 @@
         "success"
       );
 
-      // Chargement séparé des photos.
       await loadPhotos();
 
     } catch (error) {
@@ -292,6 +295,8 @@
     $("photo-gallery").replaceChildren();
     $("photo-count").textContent = "";
     $("photo-message").textContent = "";
+    $("zip-message").textContent = "";
+    $("download-all-button").disabled = true;
 
     showLogin();
 
@@ -345,4 +350,114 @@
 
     URL.revokeObjectURL(url);
   });
+
+  // Téléchargement de toutes les photos dans une archive ZIP
+  $("download-all-button").addEventListener("click", async () => {
+    const button = $("download-all-button");
+    const status = $("zip-message");
+
+    if (!state.photos.length) {
+      message(status, "Aucune photo à télécharger.", "error");
+      return;
+    }
+
+    if (typeof JSZip === "undefined") {
+      message(
+        status,
+        "Impossible de charger l'outil ZIP. Vérifie ta connexion Internet et actualise la page.",
+        "error"
+      );
+      return;
+    }
+
+    button.disabled = true;
+    message(status, "Préparation de l'archive…");
+
+    try {
+      const zip = new JSZip();
+      let downloaded = 0;
+
+      for (let i = 0; i < state.photos.length; i++) {
+        const photo = state.photos[i];
+
+        message(
+          status,
+          `Téléchargement de la photo ${i + 1} sur ${state.photos.length}…`
+        );
+
+        try {
+          const response = await fetch(photo.url);
+
+          if (!response.ok) {
+            throw new Error(`Erreur HTTP ${response.status}`);
+          }
+
+          const blob = await response.blob();
+
+          const originalName = (photo.originalName || `photo-${i + 1}`)
+            .split("/")
+            .pop()
+            .replace(/[\\/:*?"<>|]/g, "_");
+
+          const filename =
+            `${String(i + 1).padStart(3, "0")}-${originalName}`;
+
+          const guestFolder = (photo.guestName || "Invite-inconnu")
+            .replace(/[\\/:*?"<>|]/g, "_");
+
+          zip.folder(guestFolder).file(filename, blob);
+          downloaded++;
+
+        } catch (error) {
+          console.error(
+            "Photo non téléchargée :",
+            photo.originalName,
+            error
+          );
+        }
+      }
+
+      if (downloaded === 0) {
+        throw new Error("Aucune photo n'a pu être téléchargée.");
+      }
+
+      message(status, "Création de l'archive ZIP…");
+
+      const archive = await zip.generateAsync(
+        { type: "blob" },
+        (metadata) => {
+          message(
+            status,
+            `Création du ZIP : ${Math.round(metadata.percent)} %`
+          );
+        }
+      );
+
+      const url = URL.createObjectURL(archive);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = "photos-mariage-chloe-marin.zip";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+      message(
+        status,
+        `${downloaded} photo(s) ajoutée(s) à l'archive ZIP.` +
+        (downloaded < state.photos.length
+          ? ` ${state.photos.length - downloaded} photo(s) n'ont pas pu être téléchargées.`
+          : ""),
+        "success"
+      );
+
+    } catch (error) {
+      message(status, error.message, "error");
+    } finally {
+      button.disabled = state.photos.length === 0;
+    }
+  });
+
 })();
