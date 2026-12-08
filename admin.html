@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="fr">
 <head>
@@ -26,7 +27,40 @@
     .yes{background:#e4f2e7;color:#27613a}.no{background:#f8e8e5;color:#8b382d}.pending{background:#f4efe3;color:#80602b}
     .muted{color:#776e66}.error{color:#a32e25}.success{color:#27613a}
     #dashboard[hidden],#login[hidden]{display:none}
-    @media(max-width:600px){.admin-wrap{padding:18px 12px 40px}.admin-card{padding:16px}}
+
+    .photo-gallery{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
+      gap:16px;
+      margin-top:16px;
+    }
+    .photo-card{
+      border:1px solid #e8e1da;
+      border-radius:12px;
+      overflow:hidden;
+      background:#faf8f6;
+    }
+    .photo-card img{
+      display:block;
+      width:100%;
+      height:190px;
+      object-fit:cover;
+      cursor:pointer;
+      background:#eee7e0;
+    }
+    .photo-info{
+      padding:12px;
+      font-size:.9rem;
+      overflow-wrap:anywhere;
+    }
+    .photo-info p{margin:5px 0}
+    .photo-info a{color:#725b49}
+    @media(max-width:600px){
+      .admin-wrap{padding:18px 12px 40px}
+      .admin-card{padding:16px}
+      .photo-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+      .photo-card img{height:145px}
+    }
   </style>
 </head>
 <body>
@@ -55,7 +89,10 @@
     <section id="dashboard" hidden>
       <div class="admin-card">
         <div class="admin-head">
-          <div><h2>Vue d'ensemble</h2><p id="last-updated" class="muted">Chargement…</p></div>
+          <div>
+            <h2>Vue d'ensemble</h2>
+            <p id="last-updated" class="muted">Chargement…</p>
+          </div>
           <div class="admin-actions">
             <button id="refresh-button">Actualiser</button>
             <button id="export-button" class="secondary">Exporter en CSV</button>
@@ -74,21 +111,47 @@
 
       <div class="admin-card">
         <div class="admin-head">
-          <div><h2>Liste des invités</h2><p class="muted">Les réponses sont rapprochées du code d'invitation.</p></div>
+          <div>
+            <h2>Liste des invités</h2>
+            <p class="muted">Les réponses sont rapprochées du code d'invitation.</p>
+          </div>
           <input id="search" type="search" placeholder="Rechercher un nom ou un code…">
         </div>
         <p id="dashboard-message" role="status" class="muted">Chargement des invités…</p>
         <div class="table-scroll">
           <table>
-            <thead><tr>
-              <th>Nom</th><th>Code</th><th>Quota</th><th>Réponse</th><th>Personnes</th><th>Accompagnants</th><th>Informations alimentaires</th><th>Dernière réponse</th>
-            </tr></thead>
+            <thead>
+              <tr>
+                <th>Nom</th>
+                <th>Code</th>
+                <th>Quota</th>
+                <th>Réponse</th>
+                <th>Personnes</th>
+                <th>Accompagnants</th>
+                <th>Informations alimentaires</th>
+                <th>Dernière réponse</th>
+              </tr>
+            </thead>
             <tbody id="guest-rows"></tbody>
           </table>
         </div>
       </div>
+
+      <!-- Nouveau panneau des photos -->
+      <div class="admin-card">
+        <div class="admin-head">
+          <div>
+            <h2>Photos envoyées par les invités</h2>
+            <p id="photo-count" class="muted">Chargement des photos…</p>
+          </div>
+        </div>
+        <p id="photo-message" class="muted" role="status"></p>
+        <div id="photo-gallery" class="photo-gallery"></div>
+      </div>
+
     </section>
   </main>
+
   <script src="config.js"></script>
   <script src="admin.js"></script>
 </body>
