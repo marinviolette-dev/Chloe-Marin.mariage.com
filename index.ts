@@ -88,13 +88,13 @@ Deno.serve(async (req) => {
     }>();
 
     // A = nom/famille, B = prénom, G = adultes, H = enfants, I = code.
-    for (const row of rows) {
+    for (const row of rows.slice(1)) {
       const inviteCode = codeOf(row[8]);
       if (!inviteCode) continue;
       const maxGuests = asNumber(row[6] || "0") + asNumber(row[7] || "0");
       uniqueGuests.set(inviteCode, {
-        first_name: row[1] || row[0] || "Invité",
-        last_name: row[0] || "Famille",
+        first_name: row[1] || "Invité",
+        last_name: "",
         invite_code: inviteCode,
         max_guests: maxGuests,
       });
@@ -120,7 +120,7 @@ Deno.serve(async (req) => {
 
     const { data: rsvps, error: rsvpError } = await supabase
       .from("rsvps")
-      .select("guest_id, invite_code, attendance, people_count, companions, diet, updated_at");
+      .select("guest_id, invite_code, attendance, people_count, companions, diet, brunch_attendance, brunch_people_count, updated_at");
     if (rsvpError) throw rsvpError;
 
     const byGuestId = new Map((rsvps || []).map((r) => [r.guest_id, r]));
@@ -132,6 +132,8 @@ Deno.serve(async (req) => {
         people_count: r?.people_count ?? null,
         companions: r?.companions ?? null,
         diet: r?.diet ?? null,
+        brunch_attendance: r?.brunch_attendance ?? null,
+        brunch_people_count: r?.brunch_people_count ?? 0,
         updated_at: r?.updated_at ?? null,
       };
     });
