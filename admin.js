@@ -83,6 +83,62 @@
       `${state.guests.length} invitation(s) affichée(s).`;
 
     renderRows();
+    renderBrunch();
+  }
+
+  function renderBrunch() {
+    const yesGuests = state.guests.filter((guest) =>
+      guest.brunch_attendance === true || guest.brunch_attendance === "yes"
+    );
+    const noGuests = state.guests.filter((guest) =>
+      guest.brunch_attendance === false || guest.brunch_attendance === "no"
+    );
+    const pendingGuests = state.guests.length - yesGuests.length - noGuests.length;
+    const people = yesGuests.reduce((total, guest) =>
+      total + Math.max(0, Number(guest.brunch_people_count) || 0), 0
+    );
+
+    $("brunch-yes").textContent = yesGuests.length;
+    $("brunch-no").textContent = noGuests.length;
+    $("brunch-pending").textContent = pendingGuests;
+    $("brunch-people").textContent = people;
+    $("brunch-total").textContent = (people * 20).toLocaleString("fr-FR", {
+      style: "currency", currency: "EUR", maximumFractionDigits: 0
+    });
+
+    const tbody = $("brunch-rows");
+    tbody.replaceChildren();
+
+    for (const guest of state.guests) {
+      const accepted = guest.brunch_attendance === true || guest.brunch_attendance === "yes";
+      const declined = guest.brunch_attendance === false || guest.brunch_attendance === "no";
+      const count = accepted ? Math.max(0, Number(guest.brunch_people_count) || 0) : 0;
+      const response = accepted ? "Oui" : declined ? "Non" : "En attente";
+      const values = [
+        `${guest.first_name || ""} ${guest.last_name || ""}`.trim() || "Invité",
+        guest.invite_code || "",
+        response,
+        accepted ? count : "—",
+        accepted ? (count * 20).toLocaleString("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }) : "—"
+      ];
+      const tr = document.createElement("tr");
+      values.forEach((value, index) => {
+        const td = document.createElement("td");
+        td.textContent = String(value);
+        if (index === 2) {
+          const badge = document.createElement("span");
+          badge.className = `status ${accepted ? "yes" : declined ? "no" : "pending"}`;
+          badge.textContent = String(value);
+          td.replaceChildren(badge);
+        }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    }
+
+    $("brunch-message").textContent = state.guests.length
+      ? "Le montant estimé correspond à 20 € par personne ayant confirmé sa présence au brunch."
+      : "Aucune invitation n'est actuellement chargée.";
   }
 
   function renderRows() {
