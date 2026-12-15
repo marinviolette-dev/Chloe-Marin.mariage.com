@@ -111,6 +111,29 @@
         </div>
       </div>
 
+      <section class="admin-card" aria-labelledby="brunch-title">
+        <div class="admin-head">
+          <div>
+            <h2 id="brunch-title">Réponses pour le brunch</h2>
+            <p class="muted">Suivi indépendant de la présence au mariage · 11 h · 20 € par personne</p>
+          </div>
+        </div>
+        <div class="admin-grid">
+          <div class="metric"><span class="muted">Oui au brunch</span><strong id="brunch-yes">—</strong></div>
+          <div class="metric"><span class="muted">Non au brunch</span><strong id="brunch-no">—</strong></div>
+          <div class="metric"><span class="muted">Sans réponse</span><strong id="brunch-pending">—</strong></div>
+          <div class="metric"><span class="muted">Personnes au brunch</span><strong id="brunch-people">—</strong></div>
+          <div class="metric"><span class="muted">Participation estimée</span><strong id="brunch-total">—</strong></div>
+        </div>
+        <p id="brunch-message" class="muted">Les réponses au brunch apparaîtront ici dès qu'elles seront transmises par Supabase.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Invités</th><th>Code</th><th>Réponse au brunch</th><th>Nombre de personnes</th><th>Participation (€)</th></tr></thead>
+            <tbody id="brunch-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
       <div class="admin-card">
         <div class="admin-head">
           <div>
