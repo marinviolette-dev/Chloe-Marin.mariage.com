@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="fr">
 <head>
@@ -67,6 +68,65 @@
 
       </div>
 
+      <div class="divider"></div>
+
+      <section class="brunch-section">
+
+        <p class="eyebrow">Le lendemain</p>
+        <h2>Prolongeons le plaisir autour d'un brunch !</h2>
+
+        <p>
+          Pour prolonger ce beau week-end et avoir l'occasion de
+          parler un peu plus ensemble, nous vous proposons de nous
+          retrouver autour d'un brunch le lendemain matin à
+          <strong>11 h</strong> !
+        </p>
+
+        <p>
+          Le brunch coûte 26 € par personne. Nous souhaitons vous
+          en faire profiter en prenant <strong>6 € à notre charge</strong>,
+          et votre participation sera de seulement
+          <strong>20 € par personne</strong>.
+        </p>
+
+        <fieldset>
+          <legend><strong>Serez-vous des nôtres ?</strong></legend>
+
+          <label class="choice">
+            <input
+              type="radio"
+              name="brunchAttendance"
+              value="yes"
+              required
+            >
+            Oui, avec plaisir !
+          </label>
+
+          <label class="choice">
+            <input
+              type="radio"
+              name="brunchAttendance"
+              value="no"
+              required
+            >
+            Non, malheureusement.
+          </label>
+        </fieldset>
+
+        <div id="brunchDetails" style="display:none;">
+
+          <label for="brunchPeopleCount">
+            Combien de personnes participeront au brunch ?
+          </label>
+
+          <select id="brunchPeopleCount"></select>
+
+          <p class="small" id="brunchHelp"></p>
+
+        </div>
+
+      </section>
+
       <button class="button full" type="submit">
         Enregistrer ma réponse
       </button>
@@ -91,24 +151,48 @@ if (guest) {
     `Votre invitation permet jusqu’à ${max} personne${max > 1 ? 's' : ''}.`;
 
   const select = document.getElementById('peopleCount');
+  const brunchSelect = document.getElementById('brunchPeopleCount');
 
-  for (let i=1;i<=max;i++) {
-    const o=document.createElement('option');
-    o.value=i;
-    o.textContent=i;
-    select.appendChild(o);
+  for (let i = 1; i <= max; i++) {
+
+    const option = document.createElement('option');
+    option.value = i;
+    option.textContent = i;
+    select.appendChild(option);
+
+    const brunchOption = document.createElement('option');
+    brunchOption.value = i;
+    brunchOption.textContent = i;
+    brunchSelect.appendChild(brunchOption);
   }
 
   document.getElementById('peopleHelp').textContent =
     `Maximum autorisé : ${max}.`;
 
-  document.querySelectorAll('input[name="attendance"]').forEach(r =>
-    r.addEventListener('change', () => {
-      document.getElementById('details').style.display =
-        r.checked && r.value === 'yes' ? '' : 'none';
-    })
-  );
+  document.getElementById('brunchHelp').textContent =
+    `Maximum autorisé : ${max} personne${max > 1 ? 's' : ''}. Tarif : 20 € par personne.`;
 
+  // Affichage des détails du mariage.
+  document.querySelectorAll('input[name="attendance"]').forEach(r => {
+    r.addEventListener('change', () => {
+      if (r.checked) {
+        document.getElementById('details').style.display =
+          r.value === 'yes' ? '' : 'none';
+      }
+    });
+  });
+
+  // Affichage indépendant des détails du brunch.
+  document.querySelectorAll('input[name="brunchAttendance"]').forEach(r => {
+    r.addEventListener('change', () => {
+      if (r.checked) {
+        document.getElementById('brunchDetails').style.display =
+          r.value === 'yes' ? '' : 'none';
+      }
+    });
+  });
+
+  // Chargement des réponses déjà enregistrées.
   MarriageApp.loadRsvp(guest).then(data => {
 
     if (!data) return;
@@ -118,7 +202,7 @@ if (guest) {
     ).checked = true;
 
     if (data.attendance === 'no') {
-      document.getElementById('details').style.display='none';
+      document.getElementById('details').style.display = 'none';
     }
 
     if (data.people_count) {
@@ -130,16 +214,41 @@ if (guest) {
 
     document.getElementById('diet').value =
       data.diet || '';
+
+    if (data.brunch_attendance !== null &&
+        data.brunch_attendance !== undefined) {
+
+      const brunchValue =
+        data.brunch_attendance === true ||
+        data.brunch_attendance === 'yes'
+          ? 'yes'
+          : 'no';
+
+      document.querySelector(
+        `input[name="brunchAttendance"][value="${brunchValue}"]`
+      ).checked = true;
+
+      document.getElementById('brunchDetails').style.display =
+        brunchValue === 'yes' ? '' : 'none';
+    }
+
+    if (data.brunch_people_count) {
+      brunchSelect.value = data.brunch_people_count;
+    }
+
+  }).catch(error => {
+    console.error('Erreur de chargement des réponses :', error);
   });
 
+  // Enregistrement des deux réponses.
   document.getElementById('rsvpForm').addEventListener('submit', async e => {
 
     e.preventDefault();
 
-    const msg=document.getElementById('rsvpMessage');
+    const msg = document.getElementById('rsvpMessage');
 
-    msg.textContent='Enregistrement…';
-    msg.className='message';
+    msg.textContent = 'Enregistrement…';
+    msg.className = 'message';
 
     try {
 
@@ -148,28 +257,53 @@ if (guest) {
           'input[name="attendance"]:checked'
         ).value;
 
-      const payload={
+      const brunchAttendance =
+        document.querySelector(
+          'input[name="brunchAttendance"]:checked'
+        )?.value;
+
+      if (!brunchAttendance) {
+        throw new Error(
+          'Merci de préciser si vous participerez au brunch.'
+        );
+      }
+
+      const payload = {
         guest_id: guest.invite_code,
+
         attendance,
+
         people_count:
           attendance === 'yes'
             ? Number(select.value)
             : 0,
+
         companions:
           document.getElementById('companions').value.trim(),
+
         diet:
-          document.getElementById('diet').value.trim()
+          document.getElementById('diet').value.trim(),
+
+        brunch_attendance:
+          brunchAttendance === 'yes',
+
+        brunch_people_count:
+          brunchAttendance === 'yes'
+            ? Number(brunchSelect.value)
+            : 0
       };
 
       await MarriageApp.saveRsvp(payload);
 
-      msg.textContent='Merci, votre réponse est bien enregistrée.';
-      msg.className='message success';
+      msg.textContent =
+        'Merci, vos réponses sont bien enregistrées.';
+
+      msg.className = 'message success';
 
     } catch(err) {
 
-      msg.textContent=err.message;
-      msg.className='message error';
+      msg.textContent = err.message;
+      msg.className = 'message error';
 
     }
   });
