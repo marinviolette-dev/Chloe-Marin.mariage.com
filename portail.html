@@ -42,7 +42,7 @@
 
 <body>
 
- <iframe id="site" src="app.html?v=20261110-2" title="Espace invités"></iframe>
+  <iframe id="site" src="app.html?v=20261215-2" title="Espace invités"></iframe>
 
   <button id="musicButton" type="button" title="Musique">
     🎵
@@ -88,7 +88,6 @@
     music.addEventListener("play", updateButton);
     music.addEventListener("pause", updateButton);
 
-    // Récupère la demande faite pendant la connexion.
     if (localStorage.getItem("chloe-marin-music") === "playing") {
       startMusic();
     }
