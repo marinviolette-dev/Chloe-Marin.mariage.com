@@ -221,13 +221,20 @@ window.MarriageApp = (() => {
       0
     );
 
-    const brunchValue = payload?.brunch_attendance ??
+    const brunchValue =
+      payload?.brunch_attendance ??
       payload?.brunchAttendance;
 
     const brunchAttendance =
       brunchValue === true ||
       brunchValue === "yes" ||
       brunchValue === "oui";
+
+    const brunchPeopleCount = Number(
+      payload?.brunch_people_count ??
+      payload?.brunchPeopleCount ??
+      0
+    );
 
     return callFunction(
       C.functions.saveRsvp,
@@ -237,7 +244,8 @@ window.MarriageApp = (() => {
         peopleCount: peopleCount,
         companions: payload?.companions ?? "",
         diet: payload?.diet ?? "",
-        brunchAttendance: brunchAttendance
+        brunchAttendance: brunchAttendance,
+        brunchPeopleCount: brunchPeopleCount
       }
     );
   }
@@ -293,6 +301,7 @@ window.MarriageApp = (() => {
           : "no",
 
       brunch_attendance: brunchAttendance,
+      brunch_people_count: data.rsvp.brunch_people_count ?? 0,
 
       people_count: data.rsvp.people_count,
       companions: data.rsvp.companions || "",
