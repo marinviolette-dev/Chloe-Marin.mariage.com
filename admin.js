@@ -94,7 +94,9 @@
         guest.last_name,
         guest.invite_code,
         guest.companions,
-        guest.diet
+        guest.diet,
+        guest.brunch_attendance,
+        guest.brunch_people_count
       ].join(" ").toLocaleLowerCase("fr");
 
       return text.includes(query);
@@ -125,6 +127,9 @@
           : (attendance === "no" ? "0" : "—"),
         guest.companions || "—",
         guest.diet || "—",
+        guest.brunch_attendance === true || guest.brunch_attendance === "yes" ? "Oui" :
+          guest.brunch_attendance === false || guest.brunch_attendance === "no" ? "Non" : "En attente",
+        guest.brunch_people_count ?? 0,
         guest.updated_at
           ? new Date(guest.updated_at).toLocaleDateString("fr-FR")
           : "—"
@@ -151,7 +156,7 @@
     if (!filtered.length) {
       const tr = document.createElement("tr");
       const td = document.createElement("td");
-      td.colSpan = 8;
+      td.colSpan = 10;
       td.textContent = "Aucun invité ne correspond à cette recherche.";
       tr.appendChild(td);
       tbody.appendChild(tr);
@@ -313,6 +318,8 @@
       "Personnes",
       "Accompagnants",
       "Informations alimentaires",
+      "Brunch",
+      "Personnes au brunch",
       "Date réponse"
     ];
 
@@ -327,6 +334,9 @@
       g.people_count ?? "",
       g.companions ?? "",
       g.diet ?? "",
+      g.brunch_attendance === true || g.brunch_attendance === "yes" ? "Oui" :
+        g.brunch_attendance === false || g.brunch_attendance === "no" ? "Non" : "En attente",
+      g.brunch_people_count ?? 0,
       g.updated_at ?? ""
     ]);
 
