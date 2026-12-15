@@ -80,7 +80,7 @@ window.MarriageApp = (() => {
     /*
       COLONNES GOOGLE SHEETS :
       A = NOM DE FAMILLE  (index 0)
-      B = PRÉNOM          (index 1)
+      B = NOM AFFICHÉ COMPLET (index 1)
       G = ADULTES         (index 6)
       H = ENFANTS         (index 7)
       I = CODE INVITATION (index 8)
@@ -93,8 +93,8 @@ window.MarriageApp = (() => {
 
       if (code === wanted) {
 
-        const firstName = String(row[1] || "").trim();
-        const lastName = String(row[0] || "").trim();
+        // On reprend intégralement le contenu de la colonne B.
+        const displayName = String(row[1] || "").trim();
 
         const adults =
           parseInt(String(row[6] || "").trim(), 10) || 0;
@@ -105,11 +105,11 @@ window.MarriageApp = (() => {
         const guest = {
           invite_code: code,
 
-          first_name: firstName,
-          last_name: lastName,
+          // Le nom affiché correspond maintenant à toute la colonne B.
+          first_name: displayName,
+          last_name: "",
 
-          full_name:
-            `${firstName} ${lastName}`.trim(),
+          full_name: displayName,
 
           adults: adults,
           children: children,
