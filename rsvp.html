@@ -46,15 +46,17 @@
 
         <p class="small" id="peopleHelp"></p>
 
-        <label for="companions">
-          Noms des accompagnants / enfants
-        </label>
+        <div id="companionsGroup" style="display:none;">
+          <label for="companions">
+            Noms des accompagnants / enfants
+          </label>
 
-        <textarea
-          id="companions"
-          rows="3"
-          placeholder="Prénom(s) et nom(s)"
-        ></textarea>
+          <textarea
+            id="companions"
+            rows="3"
+            placeholder="Prénom(s) et nom(s)"
+          ></textarea>
+        </div>
 
         <label for="diet">
           Allergies, régimes ou précisions
@@ -152,6 +154,10 @@ if (guest) {
 
   const select = document.getElementById('peopleCount');
   const brunchSelect = document.getElementById('brunchPeopleCount');
+  const companionsGroup = document.getElementById('companionsGroup');
+
+  // Le champ des accompagnants n'existe que pour les invitations de plus de 2 personnes.
+  companionsGroup.style.display = max > 2 ? '' : 'none';
 
   for (let i = 1; i <= max; i++) {
 
@@ -279,7 +285,9 @@ if (guest) {
             : 0,
 
         companions:
-          document.getElementById('companions').value.trim(),
+          max > 2
+            ? document.getElementById('companions').value.trim()
+            : '',
 
         diet:
           document.getElementById('diet').value.trim(),
