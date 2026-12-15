@@ -93,7 +93,6 @@ window.MarriageApp = (() => {
 
       if (code === wanted) {
 
-        // On reprend intégralement le contenu de la colonne B.
         const displayName = String(row[1] || "").trim();
 
         const adults =
@@ -104,17 +103,11 @@ window.MarriageApp = (() => {
 
         const guest = {
           invite_code: code,
-
-          // Le nom affiché correspond maintenant à toute la colonne B.
           first_name: displayName,
           last_name: "",
-
           full_name: displayName,
-
           adults: adults,
           children: children,
-
-          // Le quota est toujours adultes + enfants.
           max_guests: adults + children
         };
 
@@ -228,6 +221,14 @@ window.MarriageApp = (() => {
       0
     );
 
+    const brunchValue = payload?.brunch_attendance ??
+      payload?.brunchAttendance;
+
+    const brunchAttendance =
+      brunchValue === true ||
+      brunchValue === "yes" ||
+      brunchValue === "oui";
+
     return callFunction(
       C.functions.saveRsvp,
       {
@@ -235,7 +236,8 @@ window.MarriageApp = (() => {
         attendance: attendance,
         peopleCount: peopleCount,
         companions: payload?.companions ?? "",
-        diet: payload?.diet ?? ""
+        diet: payload?.diet ?? "",
+        brunchAttendance: brunchAttendance
       }
     );
   }
@@ -263,6 +265,24 @@ window.MarriageApp = (() => {
       return null;
     }
 
+    const savedBrunch = data.rsvp.brunch_attendance;
+
+    let brunchAttendance = null;
+
+    if (
+      savedBrunch === true ||
+      savedBrunch === "true" ||
+      savedBrunch === "yes"
+    ) {
+      brunchAttendance = "yes";
+    } else if (
+      savedBrunch === false ||
+      savedBrunch === "false" ||
+      savedBrunch === "no"
+    ) {
+      brunchAttendance = "no";
+    }
+
     return {
       ...data.rsvp,
 
@@ -271,6 +291,8 @@ window.MarriageApp = (() => {
         data.rsvp.attendance === true
           ? "yes"
           : "no",
+
+      brunch_attendance: brunchAttendance,
 
       people_count: data.rsvp.people_count,
       companions: data.rsvp.companions || "",
