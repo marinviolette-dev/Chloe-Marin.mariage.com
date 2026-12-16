@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="fr">
 <head>
@@ -51,17 +50,14 @@
   </main>
 
   <script src="config.js"></script>
-  <script src="app.js?v=20261215-1"></script>
+  <script src="app.js?v=20261216-1"></script>
 
   <script>
     (async function () {
 
-      const guest = MarriageApp.requireSession();
+      let guest = MarriageApp.requireSession();
 
       if (!guest) return;
-
-      const rawFirstName = String(guest.first_name || "").trim();
-      const firstName = rawFirstName.split(/\s+/)[0];
 
       const titleElement =
         document.getElementById("messageTitle");
@@ -69,17 +65,37 @@
       const messageElement =
         document.getElementById("guestMessage");
 
-      if (firstName) {
-        titleElement.textContent =
-          "Un petit message pour " + firstName;
-      }
-
       const inviteCode = guest.invite_code;
 
       if (!inviteCode) {
         messageElement.textContent =
           "Impossible de retrouver votre code d'invitation.";
         return;
+      }
+
+      // Recharge les informations depuis le tableur pour afficher
+      // le nom complet, même si une ancienne session est enregistrée.
+      try {
+        const updatedGuest = await MarriageApp.findGuest(inviteCode);
+
+        if (updatedGuest) {
+          guest = updatedGuest;
+          MarriageApp.saveSession(guest);
+        }
+      } catch (error) {
+        console.warn(
+          "Impossible d'actualiser le nom depuis le tableur :",
+          error
+        );
+      }
+
+      const displayName = String(
+        guest.full_name || guest.first_name || ""
+      ).trim();
+
+      if (displayName) {
+        titleElement.textContent =
+          "Un petit message pour " + displayName;
       }
 
       try {
